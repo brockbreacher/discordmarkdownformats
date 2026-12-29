@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Markdown Showcase</title>
+    <style>
+        :root {
+            --background-primary: #313338;
+            --background-secondary: #2b2d31;
+            --background-tertiary: #1e1f22;
+            --background-modifier-hover: rgba(35, 36, 40, 0.3);
+            --text-normal: #dbdee1;
+            --text-muted: #949ba4;
+            --header-primary: #f2f3f5;
+            --interactive-normal: #b5bac1;
+            --interactive-hover: #dbdee1;
+            --brand-experiment: #5865f2;
+            --code-bg: #111214;
+            --spoiler-bg: #111214;
+            --card-bg: #2b2d31;
+            --card-border: #1f2023;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--background-primary);
+            color: var(--text-normal);
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--header-primary);
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        .controls-container {
+            max-width: 1200px;
+            margin: 0 auto 24px auto;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .global-input {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--background-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: var(--text-normal);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .global-input:focus {
+            border-color: var(--brand-experiment);
+        }
+
+        .grid-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .markdown-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--header-primary);
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--background-tertiary);
+            padding-bottom: 8px;
+        }
+
+        .card-preview {
+            background-color: var(--background-primary);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.4;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            word-break: break-word;
+        }
+
+        .markdown-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: Consolas, Monaco, monospace;
+            background-color: var(--code-bg);
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .discord-bold {
+            font-weight: bold;
+        }
+
+        .discord-italic {
+            font-style: italic;
+        }
+
+        .discord-underline {
+            text-decoration: underline;
+        }
+
+        .discord-strikethrough {
+            text-decoration: line-through;
+        }
+
+        .discord-spoiler {
+            background-color: var(--spoiler-bg);
+            color: transparent;
+            border-radius: 3px;
+            cursor: pointer;
+            user-select: none;
+            padding: 0 4px;
+            transition: background-color 0.1s ease;
+        }
+
+        .discord-spoiler.revealed {
+            background-color: #383a40;
+            color: var(--text-normal);
+        }
+
+        .discord-inline-code {
+            background-color: var(--code-bg);
+            font-family: Consolas, Andale Mono WT, Andale Mono, Lucida Console, Lucida Sans Typewriter, Monaco, Courier New, monospace;
+            font-size: 85%;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .discord-code-block {
+            background-color: var(--code-bg);
+            font-family: Consolas, Andale Mono WT, Andale Mono, Lucida Console, Lucida Sans Typewriter, Monaco, Courier New, monospace;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #202225;
+            width: 100%;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+
+        .discord-quote {
+            display: flex;
+            width: 100%;
+        }
+
+        .discord-quote-bar {
+            width: 4px;
+            background-color: #4f545c;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .discord-h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--header-primary);
+        }
+
+        .discord-h2 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--header-primary);
+        }
+
+        .discord-h3 {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--header-primary);
+        }
+
+        .discord-subtext {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .discord-link {
+            color: #00b0f4;
+            text-decoration: none;
+        }
+
+        .discord-link:hover {
+            text-decoration: underline;
+        }
+
+        .discord-list {
+            padding-left: 20px;
+            list-style-type: disc;
+            width: 100%;
+        }
+
+        .discord-list ul {
+            padding-left: 20px;
+            list-style-type: circle;
+        }
+
+        footer {
+            max-width: 1200px;
+            margin: 40px auto 0 auto;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            width: 100%;
+        }
+
+        footer a {
+            color: var(--text-normal);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <header>
+            <h1>Discord Markdown Showcase</h1>
+            <p class="subtitle">A complete grid reference for all Discord text formatting styles.</p>
+        </header>
+
+        <div class="controls-container">
+            <input type="text" id="global-text-input" class="global-input" placeholder="Type custom text to update all examples..." value="text">
+        </div>
+
+        <div class="grid-container">
+
+            <div class="markdown-card" data-type="italics">
+                <div class="card-title">Italics</div>
+                <div class="card-preview">
+                    <span class="discord-italic dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">*text*</div>
+            </div>
+
+            <div class="markdown-card" data-type="bold">
+                <div class="card-title">Bold</div>
+                <div class="card-preview">
+                    <span class="discord-bold dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">**text**</div>
+            </div>
+
+            <div class="markdown-card" data-type="bold-italics">
+                <div class="card-title">Bold Italics</div>
+                <div class="card-preview">
+                    <span class="discord-bold discord-italic dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">***text***</div>
+            </div>
+
+            <div class="markdown-card" data-type="underline">
+                <div class="card-title">Underline</div>
+                <div class="card-preview">
+                    <span class="discord-underline dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">__text__</div>
+            </div>
+
+            <div class="markdown-card" data-type="underline-italics">
+                <div class="card-title">Underline Italics</div>
+                <div class="card-preview">
+                    <span class="discord-underline discord-italic dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">__*text*__</div>
+            </div>
+
+            <div class="markdown-card" data-type="underline-bold">
+                <div class="card-title">Underline Bold</div>
+                <div class="card-preview">
+                    <span class="discord-underline discord-bold dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">__**text**__</div>
+            </div>
+
+            <div class="markdown-card" data-type="underline-bold-italics">
+                <div class="card-title">Underline Bold Italics</div>
+                <div class="card-preview">
+                    <span class="discord-underline discord-bold discord-italic dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">__***text***__</div>
+            </div>
+
+            <div class="markdown-card" data-type="strikethrough">
+                <div class="card-title">Strikethrough</div>
+                <div class="card-preview">
+                    <span class="discord-strikethrough dynamic-text">text</span>
+                </div>
+                <div class="markdown-hint">~~text~~</div>
+            </div>
+
+            <div class="markdown-card" data-type="h1">
+                <div class="card-title">Big Header</div>
+                <div class="card-preview">
+                    <div class="discord-h1 dynamic-text">text</div>
+                </div>
+                <div class="markdown-hint"># text</div>
+            </div>
+
+            <div class="markdown-card" data-type="h2">
+                <div class="card-title">Smaller Header</div>
+                <div class="card-preview">
+                    <div class="discord-h2 dynamic-text">text</div>
+                </div>
+                <div class="markdown-hint">## text</div>
+            </div>
+
+            <div class="markdown-card" data-type="h3">
+                <div class="card-title">Even Smaller Header</div>
+                <div class="card-preview">
+                    <div class="discord-h3 dynamic-text">text</div>
+                </div>
+                <div class="markdown-hint">### text</div>
+            </div>
+
+            <div class="markdown-card" data-type="subtext">
+                <div class="card-title">Subtext</div>
+                <div class="card-preview">
+                    <div class="discord-subtext dynamic-text">text</div>
+                </div>
+                <div class="markdown-hint">-# text</div>
+            </div>
+
+            <div class="markdown-card" data-type="link">
+                <div class="card-title">Link</div>
+                <div class="card-preview">
+                    <a href="https://google.com/" target="_blank" class="discord-link dynamic-text">text</a>
+                </div>
+                <div class="markdown-hint">[text](https://google.com/)</div>
+            </div>
+
+            <div class="markdown-card" data-type="list">
+                <div class="card-title">Bulleted List</div>
+                <div class="card-preview">
+                    <ul class="discord-list">
+                        <li class="dynamic-text">text</li>
+                        <li class="dynamic-text">text</li>
+                    </ul>
+                </div>
+                <div class="markdown-hint">- text<br>* text</div>
+            </div>
+
+            <div class="markdown-card" data-type="nested-list">
+                <div class="card-title">Nested List</div>
+                <div class="card-preview">
+                    <ul class="discord-list">
+                        <li><span class="dynamic-text">text</span>
+                            <ul>
+                                <li class="dynamic-text">text</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="markdown-hint">- text<br>&nbsp;&nbsp;- text</div>
+            </div>
+
+            <div class="markdown-card" data-type="inline-code">
+                <div class="card-title">Inline Code</div>
+                <div class="card-preview">
+                    <span>Use <span class="discord-inline-code dynamic-text">text</span> here</span>
+                </div>
+                <div class="markdown-hint">`text`</div>
+            </div>
+
+            <div class="markdown-card" data-type="code-block">
+                <div class="card-title">Multi-line Code Block</div>
+                <div class="card-preview">
+                    <div class="discord-code-block dynamic-text">text</div>
+                </div>
+                <div class="markdown-hint">```<br>text<br>```</div>
+            </div>
+
+            <div class="markdown-card" data-type="quote">
+                <div class="card-title">Single Block Quote</div>
+                <div class="card-preview">
+                    <div class="discord-quote">
+                        <div class="discord-quote-bar"></div>
+                        <div class="dynamic-text">text</div>
+                    </div>
+                </div>
+                <div class="markdown-hint">&gt; text</div>
+            </div>
+
+            <div class="markdown-card" data-type="multiline-quote">
+                <div class="card-title">Multi-line Block Quote</div>
+                <div class="card-preview">
+                    <div class="discord-quote">
+                        <div class="discord-quote-bar" style="height: auto;"></div>
+                        <div><span class="dynamic-text">text</span><br><span class="dynamic-text">text</span></div>
+                    </div>
+                </div>
+                <div class="markdown-hint">&gt;&gt;&gt; text<br>text</div>
+            </div>
+
+            <div class="markdown-card" data-type="spoiler">
+                <div class="card-title">Spoiler</div>
+                <div class="card-preview">
+                    <span>Secret: <span class="discord-spoiler dynamic-text" onclick="this.classList.toggle('revealed')">text</span></span>
+                </div>
+                <div class="markdown-hint">||text||</div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        Copyright &copy; <a href="https://github.com/brockbreacher/discordmarkdownformats" target="_blank">brockbreacher</a> <span id="current-year"></span>
+    </footer>
+
+    <script>
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        const globalInput = document.getElementById('global-text-input');
+        const cards = document.querySelectorAll('.markdown-card');
+
+        globalInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            
+            document.querySelectorAll('.dynamic-text').forEach(el => {
+                el.textContent = val;
+            });
+
+            cards.forEach(card => {
+                const type = card.getAttribute('data-type');
+                const hint = card.querySelector('.markdown-hint');
+                
+                switch(type) {
+                    case 'italics':
+                        hint.textContent = `*${val}*`;
+                        break;
+                    case 'bold':
+                        hint.textContent = `**${val}**`;
+                        break;
+                    case 'bold-italics':
+                        hint.textContent = `***${val}***`;
+                        break;
+                    case 'underline':
+                        hint.textContent = `__${val}__`;
+                        break;
+                    case 'underline-italics':
+                        hint.textContent = `__*${val}*__`;
+                        break;
+                    case 'underline-bold':
+                        hint.textContent = `__**${val}**__`;
+                        break;
+                    case 'underline-bold-italics':
+                        hint.textContent = `__***${val}***__`;
+                        break;
+                    case 'strikethrough':
+                        hint.textContent = `~~${val}~~`;
+                        break;
+                    case 'h1':
+                        hint.innerHTML = `# ${val}`;
+                        break;
+                    case 'h2':
+                        hint.innerHTML = `## ${val}`;
+                        break;
+                    case 'h3':
+                        hint.innerHTML = `### ${val}`;
+                        break;
+                    case 'subtext':
+                        hint.innerHTML = `-# ${val}`;
+                        break;
+                    case 'link':
+                        hint.innerHTML = `[${val}](https://google.com/)`;
+                        break;
+                    case 'list':
+                        hint.innerHTML = `- ${val}<br>* ${val}`;
+                        break;
+                    case 'nested-list':
+                        hint.innerHTML = `- ${val}<br>&nbsp;&nbsp;- ${val}`;
+                        break;
+                    case 'inline-code':
+                        hint.textContent = `\`${val}\``;
+                        break;
+                    case 'code-block':
+                        hint.innerHTML = `\`\`\`<br>${val}<br>\`\`\``;
+                        break;
+                    case 'quote':
+                        hint.innerHTML = `&gt; ${val}`;
+                        break;
+                    case 'multiline-quote':
+                        hint.innerHTML = `&gt;&gt;&gt; ${val}<br>${val}`;
+                        break;
+                    case 'spoiler':
+                        hint.textContent = `||${val}||`;
+                        break;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
